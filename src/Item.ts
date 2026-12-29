@@ -118,8 +118,14 @@ export class Item {
 	 * Parse in a full todo.txt line, replacing and resetting all fields.
 	 *
 	 * @param line A full todo.txt task line
+	 * @throws If the input contains a line break.
 	 */
 	parse(line: string) {
+		const match = rTodo.exec(line);
+		if (match === null) {
+			throw new Error('Item expects a single line. Pass an array of lines to List.');
+		}
+
 		// reset all fields
 		this.#complete = false;
 		this.#priority = null;
@@ -129,9 +135,6 @@ export class Item {
 		this.#contexts = [];
 		this.#projects = [];
 		this.#extensions = [];
-
-		// this can't _not_ match due to the .* at the end
-		const match = <RegExpExecArray>rTodo.exec(line);
 
 		this.#complete = match[2] === 'x';
 		this.#priority = match[4] || null;
