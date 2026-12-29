@@ -72,6 +72,20 @@ test(
 	[{ key: 'due', value: '2016-01-04' }]
 );
 
+test('Constructor › Rejects line breaks', (t) => {
+	for (const separator of ['\r', '\n', '\r\n']) {
+		t.throws(() => new Item(separator), { message: /single line/ });
+		t.throws(() => new Item(`first${separator}second`), { message: /single line/ });
+	}
+});
+
+test('parse › Keeps the existing item when given multiple lines', (t) => {
+	const item = new Item('x (A) 2016-01-03 2016-01-02 Paint +kitchen @home color:red');
+	const before = item.toAnnotatedString();
+	t.throws(() => item.parse('first\nsecond'));
+	t.deepEqual(item.toAnnotatedString(), before);
+});
+
 test('parse › Resets everything', (t) => {
 	const item = new Item(
 		'x (A) 2016-01-03 2016-01-02 measure space for +chapelShelving @chapel due:2016-01-04'
